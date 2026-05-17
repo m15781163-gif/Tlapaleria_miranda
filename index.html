@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Informe de Tlapalería 2025</title>
+  <script src="https://code.highcharts.com/highcharts.js"></script>
+</head>
+<body>
+  <h2 style="text-align:center;">Herramientas más vendidas por mes - 2025</h2>
+  <div id="container" style="width:90%; height:500px; margin:0 auto;"></div>
+
+  <script>
+    fetch('/api/ventas2025')
+      .then(res => res.json())
+      .then(data => {
+        const herramientas = {};
+        data.forEach(row => {
+          const nombre = row.nombre || row.nombre_herramienta; // 👈 asegura compatibilidad
+          if (!herramientas[nombre]) {
+            herramientas[nombre] = Array(12).fill(0);
+          }
+          herramientas[nombre][row.mes - 1] = Number(row.total_vendido);
+        });
+
+        const series = Object.keys(herramientas).map(h => ({
+          name: h,
+          data: herramientas[h]
+        }));
+
+        Highcharts.chart('container', {
+          chart: { type: 'column' },
+          title: { text: 'Ventas por herramienta en 2025' },
+          xAxis: {
+            categories: [
+              'Enero','Febrero','Marzo','Abril','Mayo','Junio',
+              'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'
+            ]
+          },
+          yAxis: { title: { text: 'Unidades vendidas' } },
+          series: series
+        });
+      });
+  </script>
+</body>
+</html>
